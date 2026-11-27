@@ -21,7 +21,12 @@ interface SearchPost {
   review_count: number;
   like_count: number;
   liked_by_me: number;
+  actors?: string;
   matching_reviews: MatchingReview[];
+}
+
+function parseActors(raw?: string | null): string[] {
+  try { const v = JSON.parse(raw || '[]'); return Array.isArray(v) ? v : []; } catch { return []; }
 }
 
 function formatDate(iso: string) {
@@ -96,6 +101,14 @@ function SearchResultCard({ post, query }: { post: SearchPost; query: string }) 
                 <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                 {post.viewing_count}회 관람
               </span>
+              {/* 검색어와 일치한 배우만 표시 */}
+              {parseActors(post.actors)
+                .filter((a) => query.trim() && a.toLowerCase().includes(query.trim().toLowerCase()))
+                .map((a) => (
+                  <span key={a} className="inline-flex items-center bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 text-xs rounded-full px-2.5 py-1">
+                    <Highlight text={a} query={query} />
+                  </span>
+                ))}
             </div>
 
             {post.casting_board && !hasMatchingReviews && (
@@ -210,7 +223,7 @@ function SearchContent() {
             ref={inputRef}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="공연 제목, 후기 내용 검색..."
+            placeholder="공연 제목, 배우, 후기 내용 검색..."
             className="flex-1 min-w-0 bg-transparent outline-none text-zinc-900 dark:text-white placeholder-zinc-400 dark:placeholder-zinc-500"
           />
           {query && (
@@ -247,7 +260,7 @@ function SearchContent() {
             <svg className="w-12 h-12 text-zinc-300 dark:text-zinc-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
             </svg>
-            <p className="text-zinc-400 dark:text-zinc-600 text-sm">공연 제목이나 후기 내용을 검색하세요</p>
+            <p className="text-zinc-400 dark:text-zinc-600 text-sm">공연 제목, 배우, 후기 내용을 검색하세요</p>
           </div>
         )}
 

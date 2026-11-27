@@ -43,8 +43,9 @@ export async function GET(req: NextRequest) {
       FROM posts p
       LEFT JOIN reviews r ON r.post_id = p.id
       WHERE p.title   ILIKE ${pattern}
+         OR p.actors  ILIKE ${pattern}
          OR r.content ILIKE ${pattern}
-      ORDER BY p.created_at DESC
+      ORDER BY p.performance_date DESC, p.created_at DESC
     `;
 
     if (posts.length === 0) return NextResponse.json([]);

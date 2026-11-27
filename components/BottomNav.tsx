@@ -18,30 +18,39 @@ export default function BottomNav({ onNewPost }: Props) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   useEffect(() => {
-    let open = false;
+    let composeOpen = false;
     let timer: ReturnType<typeof setTimeout>;
-    function onOpen() { open = true; clearTimeout(timer); setKeyboardOpen(true); }
-    function onClose() {
-      if (!open) return;
-      open = false;
+    const KEYBOARD_FIELD =
+      'textarea, [contenteditable="true"], input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]):not([type=submit]):not([type=hidden])';
+    const isField = (el: EventTarget | null) => !!(el as Element | null)?.matches?.(KEYBOARD_FIELD);
+
+    // iOS 26 Safari: 키보드를 닫아도 visualViewport.offsetTop이 0으로 안 돌아와 fixed 하단바가
+    // 화면 중간에 뜨는 버그 → 어떤 입력칸이든 키보드가 다 내려간 뒤 레이아웃을 강제 재계산
+    function settle() {
       clearTimeout(timer);
-      // iOS 26 Safari: 키보드를 닫아도 visualViewport.offsetTop이 0으로 안 돌아와 fixed 하단바가
-      // 화면 중간에 뜨는 버그 → 키보드가 다 내려간 뒤 레이아웃을 강제 재계산하고 나서 다시 표시
       timer = setTimeout(() => {
+        if (isField(document.activeElement)) return; // 다른 입력칸으로 옮겨가 키보드가 아직 열려 있음
         const y = window.scrollY;
         document.body.style.display = 'none';
         void document.body.offsetHeight;
         document.body.style.display = '';
         window.scrollTo({ top: y, behavior: 'instant' as ScrollBehavior });
+        composeOpen = false;
         setKeyboardOpen(false);
       }, 350);
     }
+    function onOpen() { composeOpen = true; clearTimeout(timer); setKeyboardOpen(true); }
+    function onClose() { if (composeOpen) settle(); }
+    function onFocusOut(e: FocusEvent) { if (isField(e.target)) settle(); }
+
     window.addEventListener('compose-keyboard-open', onOpen);
     window.addEventListener('compose-keyboard-close', onClose);
+    document.addEventListener('focusout', onFocusOut);
     return () => {
       clearTimeout(timer);
       window.removeEventListener('compose-keyboard-open', onOpen);
       window.removeEventListener('compose-keyboard-close', onClose);
+      document.removeEventListener('focusout', onFocusOut);
     };
   }, []);
 

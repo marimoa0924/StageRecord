@@ -1,5 +1,5 @@
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import Image from 'next/image';
 import ActorInput from '@/components/ActorInput';
 import { priceLooksWrong } from '@/lib/postFields';
@@ -39,6 +39,18 @@ export default function CreatePostModal({ onClose, onCreated }: Props) {
     const file = e.target.files?.[0];
     if (file) uploadFile(file);
   }
+
+  // 모달이 열려 있는 동안 클립보드 이미지를 붙여넣으면 캐스팅보드로 업로드 (글자 붙여넣기는 그대로)
+  useEffect(() => {
+    function onPaste(e: ClipboardEvent) {
+      const file = Array.from(e.clipboardData?.files ?? []).find((f) => f.type.startsWith('image/'));
+      if (!file) return;
+      e.preventDefault();
+      uploadFile(file);
+    }
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  });
 
   function handleDrop(e: React.DragEvent) {
     e.preventDefault();
@@ -191,7 +203,7 @@ export default function CreatePostModal({ onClose, onCreated }: Props) {
                       <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
                       <polyline points="21 15 16 10 5 21"/>
                     </svg>
-                    <span className="text-sm">{uploading ? '업로드 중...' : '탭하거나 드래그하여 업로드'}</span>
+                    <span className="text-sm">{uploading ? '업로드 중...' : '탭·드래그·붙여넣기로 업로드'}</span>
                   </div>
                 )}
               </div>

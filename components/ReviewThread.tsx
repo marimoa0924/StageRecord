@@ -146,7 +146,18 @@ export default function ReviewThread({ postId, isOwner }: Props) {
   }
 
   async function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(e.target.files ?? []);
+    await uploadImages(Array.from(e.target.files ?? []));
+  }
+
+  // 클립보드에 이미지가 있으면 후기 사진으로 업로드 (글자 붙여넣기는 그대로)
+  function handlePaste(e: React.ClipboardEvent) {
+    const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith('image/'));
+    if (!files.length) return;
+    e.preventDefault();
+    uploadImages(files);
+  }
+
+  async function uploadImages(files: File[]) {
     if (!files.length) return;
     setUploading(true);
     const urls: string[] = [];
@@ -333,6 +344,7 @@ export default function ReviewThread({ postId, isOwner }: Props) {
                 onChange={(e) => { setContent(e.target.value); autoResize(); }}
                 onFocus={() => window.dispatchEvent(new CustomEvent('compose-keyboard-open'))}
                 onBlur={() => window.dispatchEvent(new CustomEvent('compose-keyboard-close'))}
+                onPaste={handlePaste}
                 enterKeyHint="enter"
                 placeholder={reviews.length === 0 ? '첫 번째 후기를 남겨보세요...' : '스레드에 추가...'}
                 rows={2}

@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { showName } from '@/lib/showName';
 
 interface Post {
   id: number;
@@ -11,14 +12,6 @@ interface Post {
 }
 
 const DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
-
-// "0824 수영장의 사과 자일곱 자막" → "수영장의 사과"
-function showName(title: string) {
-  return title
-    .replace(/^[^ ]+ /, '')         // strip leading date word
-    .replace(/ (?:(?:낮공|밤공|세미막|페어막) )?자[가-힣]+.*$/, '')  // strip optional perf-type and ordinal
-    .trim() || title;
-}
 
 // 스레드 → 뒤로가기 시 보던 달·선택한 날을 유지하기 위한 세션 캐시 (새로고침하면 이번 달)
 let cachedView: { year: number; month: number; selected: string | null } | null = null;

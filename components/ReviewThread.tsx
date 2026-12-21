@@ -20,7 +20,17 @@ function parseBulkThread(raw: string): string[] {
       lines[i + 2].trim() === '·' &&
       lines[i + 3].trim() !== '';
 
-    if (isHeader) {
+    // New X(트위터) copy format: @handle / [이름](프로필 링크) / @handle / [날짜](…/status/…)
+    const md = /^\[[^\]]*\]\(https?:\/\/[^)]+\)$/;
+    const isLinkHeader =
+      i + 3 < lines.length &&
+      /^@\S+$/.test(lines[i].trim()) &&
+      md.test(lines[i + 1].trim()) &&
+      /^@\S+$/.test(lines[i + 2].trim()) &&
+      md.test(lines[i + 3].trim()) &&
+      lines[i + 3].includes('/status/');
+
+    if (isHeader || isLinkHeader) {
       const text = current.join('\n').trim();
       if (text) results.push(text);
       current = [];
@@ -313,7 +323,7 @@ export default function ReviewThread({ postId, isOwner }: Props) {
                   </div>
                 ) : (
                   <p className="px-5 py-3 border-t border-zinc-100 dark:border-zinc-800 text-xs text-zinc-400 dark:text-zinc-500 shrink-0">
-                    헤더(이름 / @핸들 / · / 날짜)를 인식하지 못했어요. 트위터에서 복사한 텍스트를 그대로 붙여넣어보세요.
+                    트윗 머리글(이름·@핸들·날짜)을 인식하지 못했어요. 트위터에서 복사한 텍스트를 그대로 붙여넣어보세요.
                   </p>
                 );
               })()}

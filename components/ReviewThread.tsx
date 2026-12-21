@@ -3,6 +3,24 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import Image from 'next/image';
 import ImageLightbox from '@/components/ImageLightbox';
 
+// 새 X 복사 형식 머리글: 이름·@핸들·(·)·날짜 줄이 순서·빈 줄 상관없이 모여 있고 날짜로 끝남.
+// 링크째 복사되면 [텍스트](URL) → 텍스트로 보고 판단. 머리글이면 다음 줄 index, 아니면 0
+const HEADER_DATE = /^(?:\d{4}년 )?\d{1,2}월 \d{1,2}일$|^[A-Z][a-z]{2} \d{1,2}(?:, \d{4})?$|^\d{1,2} [A-Z][a-z]{2}(?: \d{4})?$|^\d+(?:초|분|시간|[smh])$/;
+const HEADER_HANDLE = /^@\w{1,30}$/;
+
+function headerEnd(lines: string[], i: number): number {
+  let names = 0, handles = 0, seen = 0;
+  for (let j = i; j < lines.length && seen < 6; j++) {
+    const l = lines[j].trim().replace(/^\[([^\]]*)\]\([^)]*\)$/, '$1');
+    if (!l) { if (seen === 0) return 0; continue; }
+    seen++;
+    if (HEADER_DATE.test(l)) return handles > 0 && seen >= 2 ? j + 1 : 0;
+    if (HEADER_HANDLE.test(l)) handles++;
+    else if (l !== '·' && (++names > 1 || l.length > 40)) return 0;
+  }
+  return 0;
+}
+
 function parseBulkThread(raw: string): string[] {
   const lines = raw.split('\n');
   const results: string[] = [];
@@ -20,21 +38,12 @@ function parseBulkThread(raw: string): string[] {
       lines[i + 2].trim() === '·' &&
       lines[i + 3].trim() !== '';
 
-    // New X(트위터) copy format: @handle / [이름](프로필 링크) / @handle / [날짜](…/status/…)
-    const md = /^\[[^\]]*\]\(https?:\/\/[^)]+\)$/;
-    const isLinkHeader =
-      i + 3 < lines.length &&
-      /^@\S+$/.test(lines[i].trim()) &&
-      md.test(lines[i + 1].trim()) &&
-      /^@\S+$/.test(lines[i + 2].trim()) &&
-      md.test(lines[i + 3].trim()) &&
-      lines[i + 3].includes('/status/');
-
-    if (isHeader || isLinkHeader) {
+    const end = isHeader ? i + 4 : headerEnd(lines, i);
+    if (end) {
       const text = current.join('\n').trim();
       if (text) results.push(text);
       current = [];
-      i += 4;
+      i = end;
     } else {
       current.push(lines[i]);
       i++;

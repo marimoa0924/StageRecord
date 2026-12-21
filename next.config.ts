@@ -73,7 +73,11 @@ const apiCorsHeaders = [
   { key: 'Access-Control-Max-Age', value: '86400' },
 ];
 
+// 화면 하단 버전 표기: 배포 커밋 7자리 + 빌드 시각(KST)
+const BUILD_VERSION = `${(process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev').slice(0, 7)} · ${new Date(Date.now() + 9 * 3600e3).toISOString().slice(5, 16).replace('-', '.').replace('T', ' ')}`;
+
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_BUILD_VERSION: BUILD_VERSION },
   async headers() {
     return [
       { source: '/:path*', headers: securityHeaders },

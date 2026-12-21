@@ -63,6 +63,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="w-full max-w-[598px] border-x border-zinc-200 dark:border-zinc-800/50 min-h-screen relative pb-16 lg:pb-0">
           {children}
+          <p className="py-4 text-center text-[10px] text-zinc-400 dark:text-zinc-600 select-none">v {process.env.NEXT_PUBLIC_BUILD_VERSION}</p>
         </div>
 
         <RightPanel />

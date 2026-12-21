@@ -3,6 +3,9 @@ import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import PostCard from '@/components/PostCard';
 import { useOwner } from '@/lib/useOwner';
+import SortToggle from '@/components/SortToggle';
+
+let cachedDetailOld = true; // API가 관람일 오름차순, 세션 동안 기억
 
 interface Post {
   id: number;
@@ -24,6 +27,7 @@ export default function FolderDetailPage() {
   const { isOwner } = useOwner();
   const [posts, setPosts] = useState<Post[]>([]);
   const [loading, setLoading] = useState(true);
+  const [old, setOld] = useState(cachedDetailOld);
 
   const title = decodeURIComponent(name);
 
@@ -65,6 +69,9 @@ export default function FolderDetailPage() {
               : `${posts.length}번 관람`}
           </span>
         )}
+        <div className={posts.length > 0 && !loading ? '' : 'ml-auto'}>
+          <SortToggle old={old} onToggle={() => setOld((o) => (cachedDetailOld = !o))} />
+        </div>
       </header>
 
       <main className="flex-1">
@@ -90,7 +97,7 @@ export default function FolderDetailPage() {
           </div>
         )}
 
-        {posts.map((post) => (
+        {(old ? posts : [...posts].reverse()).map((post) => (
           <PostCard
             key={post.id}
             post={post}

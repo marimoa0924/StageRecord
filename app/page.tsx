@@ -1,6 +1,7 @@
 'use client';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { signIn, signOut } from 'next-auth/react';
+import SortToggle from '@/components/SortToggle';
 import PostCard from '@/components/PostCard';
 import { useOwner } from '@/lib/useOwner';
 import { restoreScroll } from '@/lib/scrollRestore';
@@ -136,15 +137,7 @@ export default function Home() {
       {/* 관람일순 — 최신/오래된 토글 */}
       <div className="flex items-center justify-between px-4 py-2 border-b border-zinc-200/80 dark:border-zinc-800/60">
         <span className="text-sm font-medium text-zinc-500 dark:text-zinc-400">관람일순</span>
-        <button
-          onClick={() => setSort((s) => (s === 'date' ? 'old' : 'date'))}
-          className="flex items-center gap-1.5 text-sm font-semibold text-sky-500 hover:text-sky-400 transition min-h-[36px] px-1"
-        >
-          <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M3 6h18M6 12h12M10 18h4"/>
-          </svg>
-          {sort === 'date' ? '최신순' : '오래된순'}
-        </button>
+        <SortToggle old={sort === 'old'} onToggle={() => setSort((s) => (s === 'date' ? 'old' : 'date'))} />
       </div>
 
       <main className="flex-1">

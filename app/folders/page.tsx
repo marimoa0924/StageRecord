@@ -2,6 +2,9 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useOwner } from '@/lib/useOwner';
+import SortToggle from '@/components/SortToggle';
+
+let cachedFolderOld = false; // 세션 동안 정렬 기억
 
 interface FolderRow {
   folder_name: string;
@@ -80,6 +83,7 @@ export default function FoldersPage() {
   const { isOwner } = useOwner();
   const [data, setData] = useState<FoldersData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [old, setOld] = useState(cachedFolderOld);
 
   useEffect(() => {
     fetch('/api/folders')
@@ -92,6 +96,7 @@ export default function FoldersPage() {
     <div className="flex flex-col min-h-screen">
       <header className="sticky top-0 z-40 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b border-zinc-200/60 dark:border-zinc-800/60 px-4 h-14 flex items-center">
         <h1 className="text-zinc-900 dark:text-white font-bold text-[17px]">폴더</h1>
+        <div className="ml-auto"><SortToggle old={old} onToggle={() => setOld((o) => (cachedFolderOld = !o))} /></div>
       </header>
 
       <main className="flex-1">
@@ -134,7 +139,7 @@ export default function FoldersPage() {
               </div>
             )}
 
-            {data.folders.map((folder) => (
+            {(old ? [...data.folders].sort((a, b) => a.first_date.localeCompare(b.first_date)) : data.folders).map((folder) => (
               <FolderCard
                 key={folder.folder_name}
                 href={`/folders/${encodeURIComponent(folder.folder_name)}`}
